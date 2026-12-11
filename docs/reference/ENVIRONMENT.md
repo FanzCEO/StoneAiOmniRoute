@@ -1664,3 +1664,21 @@ Used by `open-sse/services/combo.ts` and `src/lib/quota/quotaScheduler.ts` for p
 | Variable                          | Default  | Source File                       | Description                                                                                                      |
 | --------------------------------- | -------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `OMNIROUTE_QUOTA_AWARE_ROUTING`   | `0`      | `open-sse/services/combo.ts`      | When `1`, skip connections whose per-window token budget (`rateLimitOverrides.tpm`, table `provider_quota_state`) cannot afford the estimated request cost before dispatch. Fail-open when no budget configured. |
+
+---
+
+## Stone Governed Technology Fabric
+
+Optional subordinate integrations, **all default OFF**. See `docs/architecture/STONE_TECHNOLOGY_FABRIC.md`. These switches never grant Stone authority. Documented here to match `.env.example` (env-doc-sync contract).
+
+| Variable | Default | Source File | Description |
+| --- | --- | --- | --- |
+| `STONE_YAO_ENABLED` | `0` | `src/lib/stone/technologyFabric.ts` | Enables the YAO subordinate capability. |
+| `STONE_YAO_BASE_URL` | `http://yao:5099` (example) | `src/lib/stone/technologyFabric.ts` | Base URL of the YAO service. |
+| `STONE_CODEBASE_MEMORY_ENABLED` | `0` | `src/lib/stone/technologyFabric.ts` | Enables the codebase-memory subordinate capability. |
+| `STONE_CODEBASE_MEMORY_BASE_URL` | `http://codebase-memory:7331` (example) | `src/lib/stone/technologyFabric.ts` | Base URL of the codebase-memory service. |
+| `STONE_MVT_ENABLED` | `0` | `src/lib/stone/technologyFabric.ts` | Enables the MVT subordinate capability. |
+| `STONE_FINANCIAL_SKILLS_ENABLED` | `0` | `src/lib/stone/technologyFabric.ts` | Enables Stone financial-skills capabilities. |
+| `STONE_IMPECCABLE_ENABLED` | `0` | `src/lib/stone/technologyFabric.ts` | Enables the Impeccable subordinate capability. |
+| `STONE_SUBSTRATE_ENABLED` | `0` | `src/lib/stone/technologyFabric.ts` | Enables the Substrate subordinate capability. |
+| `STONE_SUBSTRATE_BASE_URL` | `http://substrate:8080` (example) | `src/lib/stone/technologyFabric.ts` | Base URL of the Substrate service. |

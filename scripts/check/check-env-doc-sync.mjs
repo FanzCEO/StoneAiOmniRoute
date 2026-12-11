@@ -116,6 +116,24 @@ const IGNORE_FROM_CODE = new Set([
   "HEAD_REF",
   "HEAD_SHA",
   "BASE_SHA",
+  // Sovereign-CI receipt harness (scripts/ops/stone-sovereign-ci.sh) and gate
+  // scripts (omnisight-gate, radar-export, run-all-gates): ephemeral CI/receipt
+  // signals set by the harness or the Actions runner itself — never operator
+  // .env configuration. Same class as GITHUB_BASE_SHA above.
+  "ENDED",
+  "EXIT_CODE",
+  "EXPECTED_SHA",
+  "FAILED_STEP",
+  "GITHUB_SHA",
+  "LOG",
+  "LOG_SHA256",
+  "RECEIPT",
+  "REF",
+  "RG_FILE",
+  "RG_SHA256",
+  "RUN_ID",
+  "STARTED",
+  "STATUS",
   // Escape hatch for the test-masking gate's release-scale skip
   // (scripts/check/check-test-masking.mjs): above ~300 changed test files the per-file diff
   // subchecks are skipped, and this raises that cap for anyone who wants the full pass anyway.
