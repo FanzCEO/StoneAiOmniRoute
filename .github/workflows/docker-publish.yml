@@ -1,21 +1,12 @@
 name: Publish to Docker Hub
 
 on:
-  push:
-    branches:
-      - main
-      - "release/v*"
-    tags:
-      - "v*"
-    paths-ignore:
-      - ".github/workflows/**"
-  # Use 'released' instead of 'published' so editing/re-publishing old releases
-  # does NOT re-trigger this workflow. 'released' fires only on the initial
-  # release publication (and pre-release → release transition).
-  release:
-    types: [released]
   workflow_dispatch:
     inputs:
+      approve_deploy:
+        description: 'Type DEPLOY to approve'
+        required: true
+        type: string
       version:
         description: "Version tag to build (e.g. 3.8.4)"
         required: true
@@ -41,6 +32,7 @@ permissions:
 
 jobs:
   prepare:
+    if: ${{ github.event.inputs.approve_deploy == 'DEPLOY' }}
     name: Resolve Docker release metadata
     runs-on: ubuntu-latest
     outputs:
@@ -125,7 +117,7 @@ jobs:
   build:
     name: Build Docker (${{ matrix.platform }})
     needs: prepare
-    if: needs.prepare.outputs.skip != 'true'
+    if: ${{ (github.event.inputs.approve_deploy == 'DEPLOY') && (needs.prepare.outputs.skip != 'true') }}
     # amd64: the .113 omni-build pool (31 GB / 32 cores, ONE listener since
     # #12048). Hosted ubuntu-24.04 is ~7 GB and dies ResourceExhausted (#11976).
     # Falls back to hosted when USE_VPS_RUNNER is off. arm64: no ARM box — stay
@@ -342,7 +334,7 @@ jobs:
     needs:
       - prepare
       - build
-    if: needs.prepare.outputs.skip != 'true'
+    if: ${{ (github.event.inputs.approve_deploy == 'DEPLOY') && (needs.prepare.outputs.skip != 'true') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
