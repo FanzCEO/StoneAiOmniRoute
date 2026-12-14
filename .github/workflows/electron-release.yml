@@ -1,15 +1,12 @@
 name: Build Electron Desktop App
 
 on:
-  push:
-    tags:
-      - "v*"
-  # A dispatch builds the ref it is dispatched ON (`gh workflow run … --ref v3.8.50` rebuilds
-  # that tag; `--ref main` builds the repaired line). The ref is deliberately NOT an input:
-  # CodeQL flags an input-controlled checkout next to the npm cache on the default branch as
-  # cache poisoning (actions/cache-poisoning/poisonable-step), and `github.ref` is trusted.
   workflow_dispatch:
     inputs:
+      approve_deploy:
+        description: 'Type DEPLOY to approve'
+        required: true
+        type: string
       version:
         description: "Release version (e.g., v1.6.8)"
         required: true
@@ -28,6 +25,7 @@ permissions:
 
 jobs:
   validate:
+    if: ${{ github.event.inputs.approve_deploy == 'DEPLOY' }}
     name: Validate version
     runs-on: ubuntu-latest
     permissions:
@@ -77,7 +75,7 @@ jobs:
     # This job then skips, every leg falls back to building its own web bundle
     # (the legacy step below), and the pipeline behaves exactly like pre-Stage 8 —
     # no revert needed.
-    if: ${{ !cancelled() && needs.validate.result == 'success' && vars.ELECTRON_SHARED_STANDALONE != 'disabled' }}
+    if: ${{ (github.event.inputs.approve_deploy == 'DEPLOY') && (!cancelled() && needs.validate.result == 'success' && vars.ELECTRON_SHARED_STANDALONE != 'disabled') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -135,7 +133,7 @@ jobs:
     # failed, fail closed: legs cannot package without the bundle, and silently
     # falling back to four per-leg builds would hide exactly the regression the
     # shared job exists to surface.
-    if: ${{ !cancelled() && needs.validate.result == 'success' && (needs.web-build.result == 'success' || needs.web-build.result == 'skipped') }}
+    if: ${{ (github.event.inputs.approve_deploy == 'DEPLOY') && (!cancelled() && needs.validate.result == 'success' && (needs.web-build.result == 'success' || needs.web-build.result == 'skipped')) }}
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: write # electron-builder may publish artifacts with GH_TOKEN
@@ -368,7 +366,7 @@ jobs:
     # indistinguishable from "this version has no desktop channel".
     # Now: attach everything that did build, then fail the job loudly (see the last
     # step) so an incomplete channel is visible instead of silent.
-    if: ${{ !cancelled() && needs.validate.result == 'success' }}
+    if: ${{ (github.event.inputs.approve_deploy == 'DEPLOY') && (!cancelled() && needs.validate.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write # softprops/action-gh-release creates the GitHub Release
@@ -467,7 +465,7 @@ jobs:
     # still publishes, and an incomplete desktop channel shows up as a red job instead
     # of passing unnoticed — the v3.8.49 release had ZERO assets and every gate was
     # green, because nothing ever asserted the release HAS binaries.
-    if: ${{ !cancelled() && needs.release.result == 'success' }}
+    if: ${{ (github.event.inputs.approve_deploy == 'DEPLOY') && (!cancelled() && needs.release.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -503,7 +501,7 @@ jobs:
     name: Publish to npm
     needs: [validate, release]
     # A re-dispatch that only re-attaches desktop assets must not publish the npm package again.
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_npm }}
+    if: ${{ (github.event.inputs.approve_deploy == 'DEPLOY') && (github.event_name != 'workflow_dispatch' || inputs.publish_npm) }}
     permissions:
       # Must be `write`, not `read`: this job calls the reusable npm-publish.yml whose
       # `publish` job needs `contents: write` (gh release upload — attach the SBOM, #3874).
