@@ -1,44 +1,12 @@
 name: Docker Build Cloud
 
 on:
-  push:
-    branches: ['release/v3.8.51']
-    tags: ['v*']
-    paths:
-      - 'Dockerfile'
-      - 'docker/**'
-      - '.dockerignore'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'pnpm-lock.yaml'
-      - 'yarn.lock'
-      - 'requirements*.txt'
-      - 'pyproject.toml'
-      - 'poetry.lock'
-      - 'src/**'
-      - 'server/**'
-      - 'client/**'
-      - 'app/**'
-      - '.github/workflows/docker-build-cloud.yml'
-  pull_request:
-    branches: ['release/v3.8.51']
-    paths:
-      - 'Dockerfile'
-      - 'docker/**'
-      - '.dockerignore'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'pnpm-lock.yaml'
-      - 'yarn.lock'
-      - 'requirements*.txt'
-      - 'pyproject.toml'
-      - 'poetry.lock'
-      - 'src/**'
-      - 'server/**'
-      - 'client/**'
-      - 'app/**'
-      - '.github/workflows/docker-build-cloud.yml'
   workflow_dispatch:
+    inputs:
+      approve_deploy:
+        description: 'Type DEPLOY to approve'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -55,7 +23,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: ${{ vars.DOCKER_USER != '' }}
+    if: ${{ (github.event.inputs.approve_deploy == 'DEPLOY') && (vars.DOCKER_USER != '') }}
 
     steps:
       - name: Checkout

@@ -8,18 +8,12 @@
 name: Radar Export
 
 on:
-  workflow_dispatch: # o operador pode publicar sob demanda (de qualquer ref)
-  push:
-    branches: [main] # produção: só o catálogo do main clobra o asset estável
-    paths:
-      - open-sse/config/freeModelCatalog.data.ts
-      - open-sse/config/freeModelCatalog.ts
-      - open-sse/config/providerRegistry.ts
-      - open-sse/config/providers/**
-      - scripts/release/radar-export.mjs
-      - .github/workflows/radar-export.yml
-  schedule:
-    - cron: "17 6 * * 1" # semanal (segunda 06:17 UTC): mantém geradoEm/proveniência frescos
+  workflow_dispatch:
+    inputs:
+      approve_deploy:
+        description: 'Type DEPLOY to approve'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -33,6 +27,7 @@ env:
 
 jobs:
   publish-export:
+    if: ${{ github.event.inputs.approve_deploy == 'DEPLOY' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write # gh release upload — clobra o asset estável do export

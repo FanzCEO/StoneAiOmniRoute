@@ -1,11 +1,12 @@
 name: Deploy to VPS
 
 on:
-  workflow_run:
-    workflows: ["Publish to Docker Hub"]
-    types: [completed]
   workflow_dispatch:
     inputs:
+      approve_deploy:
+        description: 'Type DEPLOY to approve'
+        required: true
+        type: string
       commit_sha:
         description: "Exact StoneAiOmniRoute commit SHA to deploy"
         required: true
@@ -16,9 +17,7 @@ permissions:
 
 jobs:
   deploy:
-    if: >-
-      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
-      && vars.DEPLOY_ENABLED == 'true'
+    if: ${{ (github.event.inputs.approve_deploy == 'DEPLOY') && ((github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') && vars.DEPLOY_ENABLED == 'true') }}
     name: Deploy OmniRoute to VPS
     runs-on: ubuntu-latest
     steps:
